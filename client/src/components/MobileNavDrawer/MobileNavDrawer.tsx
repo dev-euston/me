@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { useActiveSection } from '../../hooks/useActiveSection'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 interface MobileNavDrawerProps {
@@ -8,6 +9,8 @@ interface MobileNavDrawerProps {
   onClose: () => void
   triggerButtonRef?: RefObject<HTMLButtonElement | null>
 }
+
+const sectionIds = ['about', 'projects', 'skills', 'experience', 'contact', 'testimonials']
 
 const links = [
   { label: 'Home', href: '#' },
@@ -22,6 +25,7 @@ const links = [
 
 export function MobileNavDrawer({ isOpen, onClose, triggerButtonRef }: MobileNavDrawerProps) {
   const reduced = useReducedMotion()
+  const activeSection = useActiveSection(sectionIds)
   const containerRef = useRef<HTMLDivElement>(null)
   useFocusTrap(containerRef, isOpen)
   const transition = reduced ? { duration: 0 } : { duration: 0.3, ease: 'easeOut' as const }
@@ -65,16 +69,26 @@ export function MobileNavDrawer({ isOpen, onClose, triggerButtonRef }: MobileNav
             exit={{ x: '100%', opacity: 0 }}
             transition={transition}
           >
-            {links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={close}
-                className="text-lg text-text transition-colors hover:text-accent"
-              >
-                {link.label}
-              </a>
-            ))}
+            {links.map((link) => {
+              const isActive = activeSection !== null && link.href === `#${activeSection}`
+              return (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={close}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={[
+                    'text-lg hover:text-accent',
+                    reduced ? '' : 'transition-colors',
+                    isActive ? 'nav-link-active' : 'text-text',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {link.label}
+                </a>
+              )
+            })}
           </motion.div>
         </>
       )}

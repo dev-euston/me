@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 
-export function useActiveSection(sectionIds: string[]): string {
-  const [activeId, setActiveId] = useState(sectionIds[0])
+export function useActiveSection(sectionIds: string[]): string | null {
+  const [activeId, setActiveId] = useState<string | null>(null)
 
   // Use a stable string key derived from the array so the effect only re-runs
   // when the section list actually changes, not on every render due to a new
@@ -12,13 +12,17 @@ export function useActiveSection(sectionIds: string[]): string {
     const ids = sectionKey.split(',')
     const elements = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
 
+    // Observer entries only report sections whose state changed, so track the
+    // full set of currently intersecting sections across callbacks.
+    const intersecting = new Set<string>()
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const intersecting = new Set(
-          entries.filter((e) => e.isIntersecting).map((e) => e.target.id)
-        )
-        const first = ids.find((id) => intersecting.has(id))
-        if (first) setActiveId(first)
+        entries.forEach((e) => {
+          if (e.isIntersecting) intersecting.add(e.target.id)
+          else intersecting.delete(e.target.id)
+        })
+        setActiveId(ids.find((id) => intersecting.has(id)) ?? null)
       },
       { threshold: 0.5 }
     )
