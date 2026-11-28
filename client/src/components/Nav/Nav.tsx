@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { HamburgerButton } from '../HamburgerButton/HamburgerButton'
 import { MobileNavDrawer } from '../MobileNavDrawer/MobileNavDrawer'
 import { useActiveSection } from '../../hooks/useActiveSection'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
 
 const links = [
@@ -15,6 +16,7 @@ const links = [
 
 export function Nav() {
   const activeSection = useActiveSection(links.map((l) => l.id))
+  const reducedMotion = useReducedMotion()
   const scrollDirection = useScrollDirection()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const hamburgerRef = useRef<HTMLButtonElement>(null)
@@ -40,9 +42,12 @@ export function Nav() {
             href={link.href}
             aria-current={activeSection === link.id ? 'page' : undefined}
             className={[
-              'text-sm transition-colors hover:text-accent',
-              activeSection === link.id ? 'text-accent' : 'text-muted',
-            ].join(' ')}
+              'text-sm hover:text-accent',
+              reducedMotion ? '' : 'transition-colors',
+              activeSection === link.id ? 'nav-link-active' : 'text-muted',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             {link.label}
           </a>

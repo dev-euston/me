@@ -1,15 +1,22 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 
 vi.mock('framer-motion', async () => await import('../../test/mocks/framer-motion'))
 vi.mock('../../hooks/useReducedMotion')
 vi.mock('../../hooks/useFocusTrap')
+vi.mock('../../hooks/useActiveSection')
 
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
+import { useActiveSection } from '../../hooks/useActiveSection'
 import { MobileNavDrawer } from './MobileNavDrawer'
 
 const mockReduced = vi.mocked(useReducedMotion)
+const mockActive = vi.mocked(useActiveSection)
+
+beforeEach(() => {
+  mockActive.mockReturnValue(null)
+})
 
 describe('MobileNavDrawer', () => {
   it('traps focus only while open', () => {
@@ -115,6 +122,31 @@ describe('MobileNavDrawer', () => {
     mockReduced.mockReturnValue(true)
     render(<MobileNavDrawer isOpen onClose={() => {}} />)
     expect(screen.getByTestId('mobile-nav-drawer')).toBeInTheDocument()
+  })
+
+  it('marks only the matching link active', () => {
+    mockReduced.mockReturnValue(false)
+    mockActive.mockReturnValue('projects')
+    render(<MobileNavDrawer isOpen onClose={() => {}} />)
+    const active = screen.getByRole('link', { name: 'Projects' })
+    expect(active).toHaveClass('nav-link-active')
+    expect(active).toHaveAttribute('aria-current', 'page')
+    const other = screen.getByRole('link', { name: 'About' })
+    expect(other).not.toHaveClass('nav-link-active')
+    expect(other).not.toHaveAttribute('aria-current')
+  })
+
+  it('has no active link (including Home) when activeSection is null', () => {
+    mockReduced.mockReturnValue(false)
+    render(<MobileNavDrawer isOpen onClose={() => {}} />)
+    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveClass('nav-link-active')
+    expect(document.querySelector('[aria-current]')).toBeNull()
+  })
+
+  it('omits transition class with reduced motion', () => {
+    mockReduced.mockReturnValue(true)
+    render(<MobileNavDrawer isOpen onClose={() => {}} />)
+    expect(screen.getByRole('link', { name: 'About' })).not.toHaveClass('transition-colors')
   })
 
   it('styles backdrop and drawer with overlay, z-index and full height', () => {

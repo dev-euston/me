@@ -8,6 +8,7 @@ vi.mock('../../hooks/useReducedMotion')
 
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { Nav } from './Nav'
 
 const mockUseActiveSection = vi.mocked(useActiveSection)
@@ -40,18 +41,43 @@ describe('Nav', () => {
     expect(screen.getByRole('link', { name: 'Pitch Decks' })).toHaveAttribute('href', '/pitch')
   })
 
-  it('applies text-accent to the active section link', () => {
+  it('applies nav-link-active to the active section link', () => {
     mockUseActiveSection.mockReturnValue('projects')
     mockUseScrollDirection.mockReturnValue('up')
     render(<Nav />)
-    expect(screen.getByRole('link', { name: 'Projects' })).toHaveClass('text-accent')
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveClass('nav-link-active')
   })
 
-  it('does not apply text-accent to inactive links', () => {
+  it('does not apply nav-link-active to inactive links', () => {
     mockUseActiveSection.mockReturnValue('projects')
     mockUseScrollDirection.mockReturnValue('up')
     render(<Nav />)
-    expect(screen.getByRole('link', { name: 'About' })).not.toHaveClass('text-accent')
+    expect(screen.getByRole('link', { name: 'About' })).not.toHaveClass('nav-link-active')
+  })
+
+  it('applies nav-link-active to the active section link only', () => {
+    mockUseActiveSection.mockReturnValue('projects')
+    mockUseScrollDirection.mockReturnValue('up')
+    render(<Nav />)
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveClass('nav-link-active')
+    expect(screen.getByRole('link', { name: 'About' })).not.toHaveClass('nav-link-active')
+  })
+
+  it('has no active link and no aria-current when activeSection is null', () => {
+    mockUseActiveSection.mockReturnValue(null)
+    mockUseScrollDirection.mockReturnValue('up')
+    render(<Nav />)
+    expect(document.querySelector('.nav-link-active')).toBeNull()
+    expect(document.querySelector('[aria-current]')).toBeNull()
+  })
+
+  it('omits transition class when reduced motion is preferred', () => {
+    mockUseActiveSection.mockReturnValue('about')
+    mockUseScrollDirection.mockReturnValue('up')
+    vi.mocked(useReducedMotion).mockReturnValue(true)
+    render(<Nav />)
+    expect(screen.getByRole('link', { name: 'About' })).not.toHaveClass('transition-colors')
+    vi.mocked(useReducedMotion).mockReturnValue(false)
   })
 
   it('hides nav when scroll direction is down', () => {
@@ -80,6 +106,7 @@ describe('Nav', () => {
     mockUseScrollDirection.mockReturnValue('up')
     const { rerender } = render(<Nav />)
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveClass('nav-link-active')
     expect(screen.getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current')
     mockUseActiveSection.mockReturnValue('contact')
     rerender(<Nav />)

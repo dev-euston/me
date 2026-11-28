@@ -32,9 +32,9 @@ afterEach(() => {
 const sectionIds = ['about', 'projects', 'experience', 'contact']
 
 describe('useActiveSection', () => {
-  it('returns the first sectionId by default (nothing intersecting)', () => {
+  it('returns null when no section is intersecting', () => {
     const { result } = renderHook(() => useActiveSection(sectionIds))
-    expect(result.current).toBe('about')
+    expect(result.current).toBeNull()
   })
 
   it('returns the id of the intersecting element', () => {
@@ -69,7 +69,7 @@ describe('useActiveSection', () => {
     expect(result.current).toBe('about')
   })
 
-  it('does not change activeId when no entries are intersecting', () => {
+  it('returns to null when the active section stops intersecting', () => {
     const { result } = renderHook(() => useActiveSection(sectionIds))
     const projectsEl = document.getElementById('projects')!
 
@@ -82,10 +82,33 @@ describe('useActiveSection', () => {
     })
     expect(result.current).toBe('projects')
 
-    // Then fire callback with nothing intersecting — should stay on projects
+    // Then fire callback with nothing intersecting — should return to null
     act(() => {
       observerCallback(
         [{ target: projectsEl, isIntersecting: false } as unknown as IntersectionObserverEntry],
+        {} as IntersectionObserver
+      )
+    })
+    expect(result.current).toBeNull()
+  })
+
+  it('keeps tracking other sections that remain intersecting', () => {
+    const { result } = renderHook(() => useActiveSection(sectionIds))
+    const aboutEl = document.getElementById('about')!
+    const projectsEl = document.getElementById('projects')!
+
+    act(() => {
+      observerCallback(
+        [
+          { target: aboutEl, isIntersecting: true } as unknown as IntersectionObserverEntry,
+          { target: projectsEl, isIntersecting: true } as unknown as IntersectionObserverEntry,
+        ],
+        {} as IntersectionObserver
+      )
+    })
+    act(() => {
+      observerCallback(
+        [{ target: aboutEl, isIntersecting: false } as unknown as IntersectionObserverEntry],
         {} as IntersectionObserver
       )
     })
