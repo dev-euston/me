@@ -38,10 +38,12 @@ describe('Testimonials', () => {
     mockData.list = [full, bare]
   })
 
-  it('renders nothing when there are no testimonials', () => {
+  it('renders a placeholder when there are no testimonials', () => {
     mockData.list = []
-    const { container } = render(<Testimonials />)
-    expect(container).toBeEmptyDOMElement()
+    render(<Testimonials />)
+    expect(screen.getByTestId('testimonials-placeholder')).toBeInTheDocument()
+    expect(screen.getByText('Testimonials coming soon.')).toBeInTheDocument()
+    expect(screen.queryByTestId('testimonial-card')).toBeNull()
   })
 
   it('renders a card per testimonial', () => {

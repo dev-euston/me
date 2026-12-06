@@ -7,13 +7,4 @@ export interface Testimonial {
   avatarUrl?: string
 }
 
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    name: 'Alex Morgan',
-    title: 'Engineering Manager',
-    company: 'Example Co',
-    quote:
-      'Euston consistently delivers high-quality work and raises the bar for everyone around them.',
-    linkedInUrl: 'https://www.linkedin.com/in/example/',
-  },
-]
+export const TESTIMONIALS: Testimonial[] = []

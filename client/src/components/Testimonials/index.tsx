@@ -59,7 +59,14 @@ function TestimonialCard({ testimonial, index }: TestimonialCardProps) {
 }
 
 export function Testimonials() {
-  if (TESTIMONIALS.length === 0) return null
+  if (TESTIMONIALS.length === 0) {
+    return (
+      <div className="mx-auto max-w-5xl px-6 py-24" data-testid="testimonials-placeholder">
+        <h2 className="mb-8 text-center font-display text-3xl font-bold">Testimonials</h2>
+        <p className="text-center text-muted">Testimonials coming soon.</p>
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-24" data-testid="testimonials">
