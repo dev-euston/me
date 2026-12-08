@@ -3,6 +3,8 @@ import { fadeUp } from '../../styles/animations'
 import { ContactForm } from '../ContactForm'
 
 export function Contact() {
+  const formEnabled = Boolean(import.meta.env.VITE_CONTACT_FORM_ENDPOINT)
+
   return (
     <section id="contact" data-testid="contact-section" className="py-24 px-6 text-center">
       <motion.div
@@ -13,7 +15,13 @@ export function Contact() {
         className="max-w-xl mx-auto"
       >
         <h2 className="text-3xl font-display font-bold mb-8">Let's connect</h2>
-        <ContactForm />
+        {formEnabled ? (
+          <ContactForm />
+        ) : (
+          <p className="mb-8 text-muted" data-testid="contact-form-placeholder">
+            Contact form coming soon.
+          </p>
+        )}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <a
             href="https://www.linkedin.com/in/eustonleeys/"
